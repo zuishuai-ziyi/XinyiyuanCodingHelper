@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测试点信息助手 · 效果预览</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #eef3fb 0%, #f7f9fc 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 20px 80px;
+    color: #333;
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .sub { font-size: 13px; color: #888; margin: 0 0 28px; max-width: 900px; line-height: 1.7; }
+  .row { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+  .stage { flex: 1 1 520px; max-width: 560px; }
+  .stage .cap { font-size: 12px; color: #999; margin: 0 0 10px 6px; }
+  .stage .cap b { color: #3d7dca; }
+
+  /* 简化版 Element Plus 弹窗外观 */
+  .el-dialog {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    margin: 0 auto;
+  }
+  .el-dialog__header { padding: 16px 20px 0; text-align: center; }
+  .el-dialog__title { font-size: 15px; font-weight: 600; color: #303133; }
+  .el-dialog__body { padding: 14px 20px 20px; }
+  .el-dialog__footer { padding: 0 20px 20px; text-align: center; }
+  .el-button {
+    border: 1px solid #3d7dca;
+    background: #3d7dca;
+    color: #fff;
+    border-radius: 6px;
+    padding: 9px 28px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* 模拟站点给「编译信息」弹窗提供的结构样式（展示用；插件兜底已覆盖做题页） */
+  .info-container { padding: 12px 0 4px; }
+  .info-container .title { font-size: 16px; font-weight: 600; color: #000; text-align: left; margin: 0 0 12px; }
+  .flex-container.gap-2 { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+</style>
+<link rel="stylesheet" href="../public/content.css">
+</head>
+<body>
+  <h1>测试点信息助手 · 效果预览</h1>
+  <p class="sub">
+    安装插件后，以下两处会被增强：<br>
+    ① 做题页提交后，原站「判题结果」弹窗被替换为<b>自绘面板</b>（仅测试点网格，点击色块可查看输出；不显示原站点的结果/得分/耗时/内存信息）；<br>
+    ② 「个人中心 → 我的代码」的「编译信息」弹窗，测试点色块变为<b>可点击</b>，点击即可查看输出。
+  </p>
+
+  <div class="row">
+    <div class="stage">
+      <div class="cap"><b>▸ 做题页 · 判题结果弹窗（答案正确）</b></div>
+      <div class="el-dialog xy-tp-result-dialog" style="width:800px">
+        <div class="el-dialog__header"><span class="el-dialog__title">判题结果</span></div>
+        <div class="el-dialog__body">
+          <div class="info-container">
+            <p class="title">测试点信息</p>
+            <div class="xy-tp-status">
+              <div class="flex-container gap-2">
+                <div class="box" style="background:#67C23A"><span class="top">#1</span><span class="middle">AC</span><span class="bottom">3ms/ 1636.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#2</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#3</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#4</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#5</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#6</span><span class="middle">AC</span><span class="bottom">2ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#7</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#8</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#9</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#67C23A"><span class="top">#10</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="el-dialog__footer"><button class="el-button">确定</button></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="cap"><b>▸ 做题页 · 判题结果弹窗（答案错误，已展开某测试点）</b></div>
+      <div class="el-dialog xy-tp-result-dialog" style="width:800px">
+        <div class="el-dialog__header"><span class="el-dialog__title">判题结果</span></div>
+        <div class="el-dialog__body">
+          <div class="info-container">
+            <p class="title">测试点信息</p>
+            <div class="xy-tp-status">
+              <div class="flex-container gap-2">
+                <div class="box xy-tp-selected" style="background:#F56C6C"><span class="top">#1</span><span class="middle">WA</span><span class="bottom">4ms/ 1628.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#2</span><span class="middle">WA</span><span class="bottom">2ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#3</span><span class="middle">WA</span><span class="bottom">1ms/ 1640.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#4</span><span class="middle">WA</span><span class="bottom">2ms/ 1632.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#5</span><span class="middle">WA</span><span class="bottom">3ms/ 1628.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#6</span><span class="middle">WA</span><span class="bottom">2ms/ 1640.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#7</span><span class="middle">WA</span><span class="bottom">2ms/ 1624.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#8</span><span class="middle">WA</span><span class="bottom">346ms/ 1640.00KB</span></div>
+                <div class="box" style="background:#BC4CE1"><span class="top">#9</span><span class="middle">RE</span><span class="bottom">2009ms/ 1568.00KB</span></div>
+                <div class="box" style="background:#BC4CE1"><span class="top">#10</span><span class="middle">RE</span><span class="bottom">2013ms/ 1568.00KB</span></div>
+                <div class="box" style="background:#F56C6C"><span class="top">#11</span><span class="middle">WA</span><span class="bottom">1ms/ 1640.00KB</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="xy-tp-compile-output">
+            <div class="xy-tp-inject-output-title">测试点 #1 输出</div>
+            <pre class="xy-tp-inject-pre">0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0</pre>
+          </div>
+        </div>
+        <div class="el-dialog__footer"><button class="el-button">确定</button></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="cap"><b>▸ 做题页 · 判题结果弹窗（编译错误）</b></div>
+      <div class="el-dialog xy-tp-result-dialog" style="width:800px">
+        <div class="el-dialog__header"><span class="el-dialog__title">判题结果</span></div>
+        <div class="el-dialog__body">
+          <div class="info-container">
+            <p class="title">测试点信息</p>
+            <div class="xy-tp-status">
+              <div class="xy-tp-error-name">编译错误【CE】</div>
+              <pre class="xy-tp-inject-pre">/usr/bin/ld: /usr/lib/gcc/x86_64-linux-gnu/13/../../../x86_64-linux-gnu/Scrt1.o: in function `_start':
+(.text+0x17): undefined reference to `main'
+collect2: error: ld returned 1 exit status</pre>
+            </div>
+          </div>
+        </div>
+        <div class="el-dialog__footer"><button class="el-button">确定</button></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="cap"><b>▸ 做题页 · 判题结果弹窗（加载失败，含重试）</b></div>
+      <div class="el-dialog xy-tp-result-dialog" style="width:800px">
+        <div class="el-dialog__header"><span class="el-dialog__title">判题结果</span></div>
+        <div class="el-dialog__body">
+          <div class="info-container">
+            <p class="title">测试点信息</p>
+            <div class="xy-tp-status">
+              <div class="xy-tp-error-msg">获取测试点信息失败，请重试；若持续失败可到「个人中心-我的代码-编译信息」查看。</div>
+              <button type="button" class="xy-tp-retry-btn el-button el-button--primary el-button--small">重试</button>
+            </div>
+          </div>
+        </div>
+        <div class="el-dialog__footer"><button class="el-button">确定</button></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="cap"><b>▸ 个人中心 · 编译信息弹窗（色块可点击查看输出）</b></div>
+      <div class="el-dialog" style="width:800px">
+        <div class="el-dialog__header"><span class="el-dialog__title">编译信息</span></div>
+        <div class="el-dialog__body">
+          <div class="info-container">
+            <p class="title">测试点信息</p>
+            <div class="flex-container gap-2">
+              <div class="box" style="background:#67C23A"><span class="top">#1</span><span class="middle">AC</span><span class="bottom">3ms/ 1636.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#2</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box xy-tp-selected" style="background:#F56C6C"><span class="top">#3</span><span class="middle">WA</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#4</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#5</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#6</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#7</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#8</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#9</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+              <div class="box" style="background:#67C23A"><span class="top">#10</span><span class="middle">AC</span><span class="bottom">3ms/ 1632.00KB</span></div>
+            </div>
+          </div>
+          <div class="xy-tp-compile-output">
+            <div class="xy-tp-inject-output-title">测试点 #3 输出</div>
+            <pre class="xy-tp-inject-pre">0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0</pre>
+          </div>
+        </div>
+        <div class="el-dialog__footer"><button class="el-button">确定</button></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

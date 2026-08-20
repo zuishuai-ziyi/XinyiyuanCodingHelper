@@ -1,0 +1,232 @@
+/* ===== 新易元判题洞察 样式（2.x） ===== */
+
+/* ---- 做题页「判题结果」弹窗：自绘完整面板（与「编译信息」弹窗风格统一） ---- */
+
+/* 状态区：加载骨架 / 测试点网格 / 错误视图三态共用同一容器与最小高度 */
+.xy-tp-status {
+  min-height: 188px;
+}
+
+.xy-tp-loading-text {
+  font-size: 12px;
+  color: #909399;
+  padding: 8px 0;
+}
+
+.xy-tp-skeletons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.xy-tp-skeleton {
+  width: 90px;
+  height: 90px;
+  background: #e4e7ed;
+  border-radius: 4px;
+  animation: xy-tp-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes xy-tp-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.xy-tp-empty {
+  font-size: 12px;
+  color: #909399;
+}
+
+.xy-tp-error-msg {
+  font-size: 12px;
+  color: #909399;
+  margin: 0 0 8px;
+}
+
+/* 重试按钮：优先复用站点 el-button 样式，此处仅作视觉兜底 */
+.xy-tp-status .xy-tp-retry-btn {
+  border: 1px solid #3d7dca;
+  background: #3d7dca;
+  color: #fff;
+  border-radius: 6px;
+  padding: 5px 15px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/*
+ * 兜底：做题页注入的站点类结构（.flex-container.gap-2 / .box）在站点样式
+ * 未覆盖时的最小外观。仅作用于 .xy-tp-result-dialog，不影响「编译信息」
+ * 弹窗的原生布局（真实环境中两个弹窗由同一份站点样式渲染，风格一致）。
+ */
+.xy-tp-result-dialog .flex-container.gap-2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.xy-tp-result-dialog .box {
+  width: 90px;
+  height: 90px;
+  padding: 4px;
+  position: relative;
+  text-align: center;
+  color: #f0f8ff;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.xy-tp-result-dialog .box .top {
+  font-size: 12px;
+  position: absolute;
+  left: 4px;
+  top: 4px;
+}
+
+.xy-tp-result-dialog .box .middle {
+  display: block;
+  font-size: 19px;
+  font-weight: 400;
+  margin-top: 20px;
+  line-height: 1.2;
+}
+
+.xy-tp-result-dialog .box .bottom {
+  display: block;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+/* ---- 标题提示（两个弹窗统一）：用纯 CSS ::after 实现，不触碰站点 DOM，
+   避免 Vue 重渲染重复/错位。用 :has() 限定为"包含测试点网格"的
+   info-container，避免误加到下载区的"测试数据下载"标题上 ---- */
+.el-dialog__body .info-container:has(.flex-container.gap-2) .title {
+  text-align: left;
+  margin: 0 0 12px;
+}
+
+.el-dialog__body .info-container:has(.flex-container.gap-2) .title::after {
+  content: " 点击测试点可查看该点的实际输出";
+  font-size: 12px;
+  font-weight: 400;
+  color: #909399;
+  white-space: nowrap;
+}
+
+/* ---- 错误名称（编译错误等）：显示在文本框外，独占一行（粗体黑） ---- */
+.xy-tp-error-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #000;
+  margin: 0 0 8px;
+}
+
+/* ---- 文本框：固定高度 + 内部滚动（测试点输出 / 错误详情通用）。
+   不同长度的内容不会改变弹窗高度，避免布局偏移 ---- */
+.xy-tp-inject-pre {
+  display: block;
+  margin: 0;
+  padding: 8px 10px;
+  background: #f5f7fa;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  font-family: Consolas, "Courier New", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #2c3e50;
+  white-space: pre-wrap;
+  word-break: break-all;
+  height: 180px;
+  overflow: auto;
+  box-sizing: border-box;
+  user-select: text;
+}
+
+/* ---- 输出面板（做题页注入面板 + 我的代码「编译信息」弹窗通用，同款） ---- */
+.xy-tp-compile-output {
+  margin: 12px 0 0;
+}
+
+.xy-tp-inject-output-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 6px;
+}
+
+/* ---- 我的代码页「编译信息」弹窗：测试点色块可点击 ---- */
+.el-dialog__body .box {
+  cursor: pointer !important;
+}
+
+/* 测试点网格左对齐（下载区用的 flex-container 无 gap-2 不受影响） */
+.el-dialog__body .flex-container.gap-2 {
+  justify-content: flex-start;
+}
+
+/* ---- 选中态：当前查看输出的测试点高亮（不上浮，仅描边+光环） ---- */
+.el-dialog__body .box.xy-tp-selected {
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 3px #3d7dca, 0 6px 16px rgba(30, 60, 120, 0.35);
+  z-index: 1;
+}
+
+/* ---- 我的代码页"测试数据下载"区块：标签/行/说明 ---- */
+.xy-tp-dl-label {
+  font-size: 14px;
+  color: #333;
+}
+
+.xy-tp-dl-row {
+  margin: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.xy-tp-dl-note {
+  font-size: 12px;
+  color: #909399;
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
+/* 让"原版下载:"标签与站点内容（测试点# + 保存按钮）在同一行 */
+.xy-tp-dl-section .flex-container {
+  display: inline-flex !important;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+/* 插件下载按钮使用站点 Element Plus 的 el-button 样式（与原版"保存输入/保存输出"一致），
+   .xy-tp-dl-btn 仅作为插件标记类用于去重/定位 */
+
+/* ---- AC「恭喜」全屏遮罩（与站点 .congratulation 一致） ---- */
+.xy-tp-congratulation {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999999;
+  cursor: pointer;
+}
+
+.xy-tp-congratulation img {
+  max-height: 80%;
+  max-width: 80%;
+  object-fit: contain;
+  position: relative;
+}

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "新易元判题洞察",
+  "version": "2.0.0",
+  "description": "为新易元添加判题洞察、编译信息增强与测试数据导出等实用功能",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://base.028xuexi.com/*"],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://base.028xuexi.com/*"],
+      "css": ["content.css"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

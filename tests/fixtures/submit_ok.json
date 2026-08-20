@@ -1,0 +1,1 @@
+{"code":1,"show":0,"msg":"成功","data":{"user_id":1504,"question_id":893,"source_id":4118,"source":1,"type":2,"answer":"#include <iostream>\nusing namespace std;\nint main(){return 0;}\n","score":0,"other_json":[],"create_time":"2026-08-18 18:40:00","update_time":"2026-08-18 18:40:00","id":669555}}
