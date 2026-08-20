@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "新易元判题洞察",
+  "name": "新易元代码助手",
   "version": "2.0.0",
-  "description": "为新易元添加判题洞察、编译信息增强与测试数据导出等实用功能",
+  "description": "为新易元添加测试点输出查看、提交后直接显示测试点信息、免积分下载测试点等实用功能",
   "minimum_chrome_version": "111",
   "icons": {
     "16": "icon.png",

@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "新易元判题洞察 —— 面向 base.028xuexi.com 的 Chrome MV3 扩展",
+  "description": "新易元代码助手 —— 面向 base.028xuexi.com 的 Chrome MV3 扩展",
   "engines": {
     "node": ">=20"
   },
