@@ -35,14 +35,14 @@ jobs:
       - name: Package build output
         run: |
           cd dist
-          zip -r ../xyy-plugin.zip .
+          zip -r ../Xinyiyuan-Coding-Helper.zip .
 
       - uses: actions/upload-artifact@v4
         with:
           name: xyy-plugin-dist
           path: |
             dist/
-            xyy-plugin.zip
+            Xinyiyuan-Coding-Helper.zip
 
   release:
     needs: build
@@ -57,7 +57,5 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            artifact/dist/**/*
-            artifact/xyy-plugin.zip
+          files: artifact/Xinyiyuan-Coding-Helper.zip
           generate_release_notes: true

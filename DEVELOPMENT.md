@@ -212,9 +212,9 @@ tests/
 
 - **触发**：push 到 `main` 分支、推送 `v*` 标签、手动 `workflow_dispatch`。
 - **build 任务**（ubuntu-latest + Node 20）：`npm ci` → `npm run check` → `npm test` → `npm run build`，
-  然后把 `dist/` 打包为 `xyy-plugin.zip`，上传为名为 `xyy-plugin-dist` 的 artifact。
+  然后把 `dist/` 打包为 `Xinyiyuan-Coding-Helper.zip`，上传为名为 `xyy-plugin-dist` 的 artifact。
 - **release 任务**：仅当触发来自 `v*` 标签时运行（依赖 build 成功），用 `softprops/action-gh-release`
-  创建 GitHub Release 并附加 `xyy-plugin.zip`（含 `dist/` 全部构建产物：manifest、content.js、page-hook.js、content.css、icon.png）。
+  创建 GitHub Release 并附加 `Xinyiyuan-Coding-Helper.zip`（zip 内含 `dist/` 全部构建产物：manifest、content.js、page-hook.js、content.css、icon.png）。
 
 **发布用法**：推一个形如 `v2.0.0` 的标签即触发自动构建并生成 Release；`main` 分支的普通 push 只跑
 构建（check + test + build）不生成 Release。
