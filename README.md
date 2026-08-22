@@ -19,7 +19,7 @@
 
 然后，请进行如下步骤以安装:
 
-1. 前往 Release 页面下载插件压缩包
+1. 前往 [Release 页面](https://github.com/zuishuai-ziyi/XinyiyuanCodingHelper/releases) 下载插件压缩包
 
 2. 解压缩下载的压缩包
 
