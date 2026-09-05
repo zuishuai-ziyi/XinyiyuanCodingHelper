@@ -14,6 +14,7 @@
  */
 import {
   CompileResultData,
+  extractScore,
   getTestPoints,
   isAcResult,
   parseCompileInfoResponse,
@@ -60,6 +61,7 @@ const DIALOG_TITLE = '判题结果';
 interface PanelRefs {
   dialog: HTMLElement;
   body: HTMLElement;
+  title: HTMLElement;
   status: HTMLElement;
 }
 
@@ -127,6 +129,7 @@ export function createResultDialogFeature(deps: ResultDialogDeps): ResultDialogF
     const panel: PanelRefs = {
       dialog,
       body,
+      title: body.querySelector('.info-container > .title')!,
       status: body.querySelector('.xy-tp-status')!,
     };
 
@@ -183,7 +186,37 @@ export function createResultDialogFeature(deps: ResultDialogDeps): ResultDialogF
     );
   }
 
+  /**
+   * 取得当前可用的"得分兜底对象"——站点轮询 getResultAsync 的 data（可能含 total），
+   * 非对象形态直接当 null，避免把字符串/数字误当作 total 容器。
+   * 仅当 resultInfo 属于当前弹窗记录时（recordId 一致）才作为兜底，避免
+   * 旧记录的 total 错配到新弹窗。
+   */
+  function getResultInfoFallback(): { total?: unknown } | null {
+    if (state.resultInfo == null || state.resultInfo.recordId !== injectedRecordId) return null;
+    const r = state.resultInfo.result;
+    if (r && typeof r === 'object') return r as { total?: unknown };
+    return null;
+  }
+
+  /** 计算本次结果的可展示得分（无有效来源 → null） */
+  function computeScore(result: CompileResultData | null): number | null {
+    return extractScore(result, getResultInfoFallback());
+  }
+
+  /** 在「测试点信息」标题前插入"得分：N"摘要（无得分则不渲染） */
+  function prependScore(panel: PanelRefs, result: CompileResultData): void {
+    const score = computeScore(result);
+    if (score == null) return;
+    const row = document.createElement('div');
+    row.className = 'xy-tp-score';
+    row.textContent = '得分：' + score;
+    // 得分属于信息容器而非状态区；标题前插入，保证四种结果视图位置一致
+    panel.title.parentElement!.insertBefore(row, panel.title);
+  }
+
   function renderLoading(panel: PanelRefs): void {
+    panel.body.querySelector('.xy-tp-score')?.remove();
     panel.status.innerHTML =
       '<div class="xy-tp-loading-text">判题中，测试点加载中…</div>' +
       '<div class="xy-tp-skeletons">' +
@@ -213,15 +246,23 @@ export function createResultDialogFeature(deps: ResultDialogDeps): ResultDialogF
 
     if (!shouldShowTestPoints(result)) {
       // 编译错误等情况：错误名称显示在文本框外（粗体黑），仅错误详情在文本框内
+      prependScore(panel, result);
       panel.status.appendChild(createErrorView(document, result));
       return;
     }
 
     const testPoints = getTestPoints(result);
     if (!testPoints.length) {
-      panel.status.innerHTML = '<div class="xy-tp-empty">该记录无测试点数据。</div>';
+      // 无测试点数据：仍展示得分摘要（用户最关心的指标）
+      prependScore(panel, result);
+      const empty = document.createElement('div');
+      empty.className = 'xy-tp-empty';
+      empty.textContent = '该记录无测试点数据。';
+      panel.status.appendChild(empty);
       return;
     }
+
+    prependScore(panel, result);
 
     const grid = document.createElement('div');
     grid.className = 'flex-container gap-2';

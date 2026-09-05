@@ -42,6 +42,14 @@
   color: #909399;
 }
 
+/* 得分摘要：自绘面板顶部展示，AC 时 100，WA/CE 显示 0；仅作用于做题页「判题结果」弹窗 */
+.xy-tp-result-dialog .xy-tp-score {
+  font-size: 13px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0 0 10px;
+}
+
 .xy-tp-error-msg {
   font-size: 12px;
   color: #909399;

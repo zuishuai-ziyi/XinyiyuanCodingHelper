@@ -7,6 +7,7 @@ import {
   makeDialog,
   pagePostMessage,
   readFixtureJson,
+  resultMessage,
   sleep,
   submitMessage,
   LoadAppOptions,
@@ -76,6 +77,18 @@ describe('做题页「判题结果」弹窗（重写版）', () => {
     expect(styleText).toContain('点击测试点可查看该点的实际输出');
     expect(body.querySelectorAll('.title').length).toBe(1);
 
+    // 得分摘要：AC → 得分：100（compileInfo.score=100，取最直接来源）
+    const status = body.querySelector('.xy-tp-status') as HTMLElement;
+    const scoreEl = body.querySelector('.xy-tp-score') as HTMLElement;
+    expect(scoreEl).toBeTruthy();
+    expect(scoreEl.textContent).toBe('得分：100');
+    // 得分摘要位于「测试点信息」标题之前，不属于状态区
+    const title = container.querySelector('.title') as HTMLElement;
+    expect(scoreEl.parentElement).toBe(container);
+    expect(container.firstElementChild).toBe(scoreEl);
+    expect(scoreEl.nextElementSibling).toBe(title);
+    expect(status.querySelector('.xy-tp-score')).toBeNull();
+
     expect(ctx.fetchCount).toBeGreaterThanOrEqual(1);
   });
 
@@ -97,6 +110,7 @@ describe('做题页「判题结果」弹窗（重写版）', () => {
 
     // 加载态：文案 + 5 个骨架块（固定最小高度，无布局跳变）
     expect(body.querySelector('.xy-tp-summary')).toBeNull(); // 不显示站点/摘要信息
+    expect(body.querySelector('.xy-tp-score')).toBeNull(); // 加载中不展示得分
     expect(body.querySelector('.xy-tp-loading-text')!.textContent).toBe('判题中，测试点加载中…');
     expect(status.querySelectorAll('.xy-tp-skeleton').length).toBe(5);
     expect(dom.window.getComputedStyle(status).minHeight).toBe('188px');
@@ -106,6 +120,9 @@ describe('做题页「判题结果」弹窗（重写版）', () => {
     await sleep(60);
     expect(body.querySelector('.xy-tp-status')).toBe(status);
     expect(status.querySelectorAll('.box').length).toBe(10);
+    // 加载完成后展示得分
+    expect(body.querySelector('.xy-tp-score')!.textContent).toBe('得分：100');
+    expect(status.querySelector('.xy-tp-score')).toBeNull();
   });
 
   it('点击色块展开输出面板，再次点击收起并取消选中', async () => {
@@ -169,6 +186,18 @@ describe('做题页「判题结果」弹窗（重写版）', () => {
     expect(pre.textContent).toContain('undefined reference');
     expect(pre.textContent).not.toContain('编译错误');
     expect(body.querySelector('.el-form')).toBeNull();
+
+    // 得分：CE → score=0，但仍在错误视图之上展示（用户最关心的指标）
+    const scoreEl = body.querySelector('.xy-tp-score') as HTMLElement;
+    expect(scoreEl).toBeTruthy();
+    expect(scoreEl.textContent).toBe('得分：0');
+    // 得分摘要位于标题之前，状态区仅包含错误视图
+    const container = body.querySelector('.info-container') as HTMLElement;
+    const title = container.querySelector('.title') as HTMLElement;
+    expect(container.firstElementChild).toBe(scoreEl);
+    expect(scoreEl.nextElementSibling).toBe(title);
+    expect(status.querySelector('.xy-tp-score')).toBeNull();
+    expect(title.nextElementSibling).toBe(status);
   });
 
   it('失败/超时显示错误与重试按钮；重试成功后正常渲染', async () => {
@@ -203,6 +232,9 @@ describe('做题页「判题结果」弹窗（重写版）', () => {
 
     expect(body.querySelector('.xy-tp-summary')).toBeNull();
     expect(body.querySelectorAll('.box').length).toBe(10);
+    // 重试成功后展示得分（每次结果更新均重新计算并替换）
+    expect(body.querySelector('.xy-tp-score')!.textContent).toBe('得分：100');
+    expect(status.querySelector('.xy-tp-score')).toBeNull();
   });
 
   it('轮询跟随弹窗：关闭即停止请求（不再有后台轮询）', async () => {
@@ -302,12 +334,19 @@ describe('做题页「判题结果」弹窗（重写版）', () => {
     let boxes = body.querySelectorAll('.box');
     expect(boxes.length).toBe(11);
     expect(body.querySelector('.flex-container.gap-2')!.textContent).toContain('WA');
+    // WA 场景：score=0 → "得分：0"
+     const status = body.querySelector('.xy-tp-status') as HTMLElement;
+     expect(body.querySelector('.xy-tp-score')!.textContent).toBe('得分：0');
+     expect(status.querySelector('.xy-tp-score')).toBeNull();
 
     // A 的响应 150ms 后晚到 → 不得覆盖新面板（代际取消）
     await sleep(150);
     boxes = body.querySelectorAll('.box');
     expect(boxes.length).toBe(11);
     expect(body.querySelector('.flex-container.gap-2')!.textContent).toContain('WA');
+    // 旧响应晚到不得重写得分子（仍然是 WA 的 0）
+     expect(body.querySelector('.xy-tp-score')!.textContent).toBe('得分：0');
+     expect(status.querySelector('.xy-tp-score')).toBeNull();
   });
 
   it('多次提交（弹窗间隔性关闭）：每次显示最新提交的测试点', async () => {
@@ -367,5 +406,80 @@ describe('做题页「判题结果」弹窗（重写版）', () => {
 
     const body = dialogBody(dom);
     expect(body.querySelector('.xy-tp-empty')!.textContent).toBe('该记录无测试点数据。');
+    // 即使无测试点也展示得分
+    const scoreEl = body.querySelector('.xy-tp-score') as HTMLElement;
+    expect(scoreEl).toBeTruthy();
+    expect(scoreEl.textContent).toBe('得分：100');
+  });
+
+  it('fallback 总分：compileInfo 缺 score/other_json.total 时，使用 resultMessage 注入的 total 兜底', async () => {
+    // compileInfo 响应：缺 score、缺 other_json.total（无法直接拿到得分）
+    const noScore = {
+      code: 1,
+      data: {
+        result: {
+          id: 555,
+          question_id: 4118,
+          status: -1,
+          result: '答案错误【WA】',
+        },
+      },
+    };
+    const dom = createPageDom();
+    loadApp(dom, { fetch: () => Promise.resolve(jsonResponse(noScore)), ...fastPoll });
+
+    // 提交 → 站点轮询接口（xy-test-points:result）注入 total "60.00"
+    pagePostMessage(dom, submitMessage(555, 4118));
+    pagePostMessage(dom, resultMessage(555, { code: 1, data: { total: '60.00' } }));
+
+    makeDialog(dom, '判题结果', '<form class="el-form"></form>');
+    await sleep(150);
+
+    const body = dialogBody(dom);
+    // 兜底得分：resultInfo.result.total = "60.00" → 60
+    const scoreEls = body.querySelectorAll('.xy-tp-score');
+    expect(scoreEls.length).toBe(1); // 始终只一个得分摘要
+    expect(scoreEls[0].textContent).toBe('得分：60');
+  });
+
+  it('旧 record 的 resultInfo 不被用作新弹窗 fallback 得分（recordId 归属校验）', async () => {
+    // compileInfo 响应：缺 score、缺 other_json.total
+    const noScore = {
+      code: 1,
+      data: {
+        result: {
+          id: 555,
+          question_id: 4118,
+          status: -1,
+          result: '答案错误【WA】',
+        },
+      },
+    };
+    const dom = createPageDom();
+    loadApp(dom, { fetch: () => Promise.resolve(jsonResponse(noScore)), ...fastPoll });
+
+    // record A（id=555）：resultInfo.total = "60.00" → 弹窗 A 显示"得分：60"
+    pagePostMessage(dom, submitMessage(555, 4118));
+    pagePostMessage(dom, resultMessage(555, { code: 1, data: { total: '60.00' } }));
+    makeDialog(dom, '判题结果', '<form class="el-form"></form>');
+    await sleep(150);
+    const body = dialogBody(dom);
+    expect(body.querySelector('.xy-tp-score')!.textContent).toBe('得分：60');
+
+    // 关闭弹窗 A
+    const overlay = dom.window.document.querySelector('.el-overlay') as HTMLElement;
+    overlay.style.display = 'none';
+    await sleep(50);
+
+    // 切换到 record B（id=999）：submit 会清空 resultInfo，再注入旧 A 的 resultInfo 模拟"晚到的旧消息"
+    pagePostMessage(dom, submitMessage(999, 4118));
+    pagePostMessage(dom, resultMessage(555, { code: 1, data: { total: '60.00' } }));
+
+    // 打开 B 的判题弹窗
+    overlay.style.display = 'block';
+    await sleep(150);
+
+    // 归属校验：A 的 resultInfo 不能作为 B 的得分兜底 → 编译结果缺 score/total，fallback 拒绝 → 无得分
+    expect(body.querySelector('.xy-tp-score')).toBeNull();
   });
 });

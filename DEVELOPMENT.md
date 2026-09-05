@@ -8,7 +8,7 @@
 | 项 | 值 |
 | --- | --- |
 | 名称 | 新易元代码助手（`xyy-plugin`） |
-| 版本 | 2.0.0 |
+| 版本 | 2.1.0 |
 | 类型 | Chrome Manifest V3 扩展 |
 | 目标站点 | `https://base.028xuexi.com/*` |
 | 运行环境 | Node.js 20+ / Chrome 111+ |
@@ -16,7 +16,7 @@
 
 ### 功能清单
 
-1. **测试点输出查看（做题页）**：提交后直接自绘「判题结果」弹窗，展示各测试点色块，点击查看该点输出；隐藏站点原结果/得分/耗时/内存信息（`src/content/features/result-dialog.ts`）。
+1. **测试点输出查看（做题页）**：提交后直接自绘「判题结果」弹窗，展示各测试点色块，点击查看该点输出；同时在面板顶部展示本次提交的得分摘要（AC=100、WA=0、CE=0；得分来源详见 §4.5）；隐藏站点原结果/耗时/内存信息（`src/content/features/result-dialog.ts`）。
 2. **提交后直接显示测试点信息**：判题完成后立即展示，无需手动打开弹窗，轮询跟随弹窗生命周期。
 3. **免积分下载测试点**：提交一份「回显输入」的代码，判题完成后把各测试点输出打包为 ZIP 下载，不受得分/积分限制（`src/content/features/export-inputs.ts`）。
 4. **编译信息弹窗增强（我的代码页）**：让站点已有的测试点色块可点击查看输出，并整理「测试数据下载」区块（`src/content/features/compile-dialog.ts`）。
@@ -134,7 +134,8 @@ dist/              构建产物（不入库）
 
 - 弹窗打开即重新注入并重新拉取，始终只展示**最新一次提交**；新提交到达立即切换。
 - 轮询跟随生命周期：关闭即停；**代际号 `generation`** 作废旧轮询，旧响应不会写回 DOM。
-- 三态渲染：加载中（骨架屏）→ 成功（色块网格 + 输出面板）/ 失败（错误 + 重试）。
+- 三态渲染：加载中（骨架屏）→ 成功（得分摘要 + 色块网格 + 输出面板）/ 失败（错误 + 重试）。
+- 得分摘要（`.xy-tp-score`）始终渲染在「测试点信息」标题之前、`.info-container` 的第一个子节点，CE/无测试点场景同样展示；`.xy-tp-status` 内不包含得分节点。来源优先级见 `extractScore`（`src/domain/models.ts`）：① `result.score` → ② `result.other_json.total` → ③ `state.resultInfo.result.total`（站点轮询 getResultAsync 兜底）。
 - AC 判定综合 `compileInfo` 结果与 `getResultAsync` 的 total 总分。
 
 ### 4.6 编译信息弹窗增强（`compile-dialog.ts`）

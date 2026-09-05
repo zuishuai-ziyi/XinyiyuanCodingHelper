@@ -112,6 +112,51 @@ export function isAcResult(r: unknown): boolean {
 }
 
 /**
+ * 把"总分"字符串解析为整数得分。"100.00" → 100；非法字符串 → null。
+ * 接受字符串与数字两种形态（compileInfo 给字符串，少数回包可能是数字）。
+ */
+function parseScoreString(v: unknown): number | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return Math.round(v);
+  if (typeof v !== 'string') return null;
+  const trimmed = v.trim();
+  if (!trimmed) return null;
+  const n = parseFloat(trimmed);
+  if (!Number.isFinite(n)) return null;
+  return Math.round(n);
+}
+
+/**
+ * 从判题结果里提取展示用的"得分"（0~100 的整数）。
+ *
+ * 数据源优先级（与 computeIsAc 同思路：compileInfo 主路径 + 站点轮询接口兜底）：
+ * 1. result.score（number，最直接）
+ * 2. result.other_json?.total（string，如 "100.00"）
+ * 3. fallback.total（同上解析；通常为 getResultAsync 的 data.total）
+ *
+ * 任一来源有效即返回，否则 null（表示"无得分可展示"）。
+ * 纯逻辑，无环境依赖。
+ */
+export function extractScore(
+  result: CompileResultData | null | undefined,
+  fallback?: { total?: unknown } | null | undefined
+): number | null {
+  // 仅接受 number 形态（含 NaN/Infinity 会因 Number.isFinite 失败被拒绝）；
+  // 字符串形态（如有）会落入后续 other_json.total 档位解析。
+  if (result && typeof result.score === 'number' && Number.isFinite(result.score)) {
+    return Math.round(result.score);
+  }
+  if (result && result.other_json) {
+    const fromOj = parseScoreString(result.other_json.total);
+    if (fromOj != null) return fromOj;
+  }
+  if (fallback) {
+    const fromFb = parseScoreString(fallback.total);
+    if (fromFb != null) return fromFb;
+  }
+  return null;
+}
+
+/**
  * 提取错误详情（编译错误等无测试点的情况）。
  * 真实错误详情通常藏在 other_json.data（字符串化的 JSON），
  * 而 other_json.err 往往只是数字错误码。

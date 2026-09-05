@@ -3,6 +3,7 @@ import {
   extractErrorDetail,
   extractQuestionIdFromRequest,
   extractRecordId,
+  extractScore,
   extractSubmitIdFromBody,
   getTestPoints,
   isAcResult,
@@ -134,5 +135,64 @@ describe('extractSubmitIdFromBody / extractQuestionIdFromRequest', () => {
     expect(extractQuestionIdFromRequest('/api/x', { question_id: 893 })).toBe(893);
     expect(extractQuestionIdFromRequest('/api/x?question_id=1234', '')).toBe(1234);
     expect(extractQuestionIdFromRequest('/api/x', null)).toBeNull();
+  });
+});
+
+describe('extractScore', () => {
+  it('优先使用 result.score（最直接来源）', () => {
+    expect(extractScore({ score: 100 })).toBe(100);
+    expect(extractScore({ score: 0 })).toBe(0);
+    expect(extractScore({ score: 73.6 })).toBe(74); // 四舍五入
+  });
+
+  it('score 为 null/undefined 时回退到 other_json.total（字符串）', () => {
+    expect(extractScore({ score: null, other_json: { total: '100.00' } })).toBe(100);
+    expect(extractScore({ score: undefined, other_json: { total: '60.00' } })).toBe(60);
+    expect(extractScore({ other_json: { total: '0.00' } })).toBe(0);
+  });
+
+  it('CE 场景：无 total 但 score=0 → 返回 0（兜底显示）', () => {
+    expect(extractScore({ score: 0, other_json: { err: 7 } })).toBe(0);
+    expect(extractScore({ status: 6, score: 0 })).toBe(0);
+  });
+
+  it('fallback.total 兜底（getResultAsync 的 data.total）', () => {
+    expect(extractScore(null, { total: '100.00' })).toBe(100);
+    expect(extractScore(undefined, { total: '60.00' })).toBe(60);
+    // result 无任何得分来源 → 走 fallback
+    expect(extractScore({}, { total: '80.00' })).toBe(80);
+  });
+
+  it('result.score 优先于 fallback.total', () => {
+    expect(extractScore({ score: 100 }, { total: '60.00' })).toBe(100);
+  });
+
+  it('非法字符串忽略（视为无得分）', () => {
+    expect(extractScore({ other_json: { total: 'abc' } })).toBeNull();
+    expect(extractScore({ other_json: { total: '' } })).toBeNull();
+    expect(extractScore({ other_json: { total: '  ' } })).toBeNull();
+    expect(extractScore(null, { total: 'NaN串' })).toBeNull();
+  });
+
+  it('全部无效时返回 null（不渲染）', () => {
+    expect(extractScore(null)).toBeNull();
+    expect(extractScore(undefined)).toBeNull();
+    expect(extractScore({})).toBeNull();
+    expect(extractScore({}, null)).toBeNull();
+    expect(extractScore({}, undefined)).toBeNull();
+    expect(extractScore({}, {})).toBeNull();
+  });
+
+  it('Math.round 边界：0.5 进位（total "59.50" → 60）', () => {
+    expect(extractScore({ other_json: { total: '59.50' } })).toBe(60);
+    expect(extractScore({ other_json: { total: '59.49' } })).toBe(59);
+  });
+
+  it('score 为 NaN / Infinity 时跳过，落到 other_json.total 档位', () => {
+    expect(extractScore({ score: NaN, other_json: { total: '60.00' } })).toBe(60);
+    expect(extractScore({ score: Infinity, other_json: { total: '60.00' } })).toBe(60);
+    // 无后续 total 档位时返回 null
+    expect(extractScore({ score: NaN })).toBeNull();
+    expect(extractScore({ score: Infinity })).toBeNull();
   });
 });

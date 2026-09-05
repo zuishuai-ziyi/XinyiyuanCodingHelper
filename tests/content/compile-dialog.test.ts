@@ -131,6 +131,8 @@ describe('我的代码页「编译信息」弹窗增强（迁移不变项）', (
     expect(pre.textContent).toContain('undefined reference');
     // CE 无测试点 → 不增强色块点击
     expect(body.querySelector('.xy-tp-compile-output')).toBeNull();
+    // 「编译信息」弹窗不展示得分摘要（得分展示仅作用于做题页「判题结果」弹窗）
+    expect(body.querySelector('.xy-tp-score')).toBeNull();
   });
 
   it('做题页不注入下载区块', async () => {
